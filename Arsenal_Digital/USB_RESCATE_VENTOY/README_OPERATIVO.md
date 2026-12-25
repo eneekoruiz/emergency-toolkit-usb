@@ -32,14 +32,23 @@ USB multiboot de rescate para reparar equipos, diagnosticar hardware, clonar dis
 
 ```text
 ISO/
-  01_rescue/
-  02_partitioning/
-  03_imaging/
-  04_hardware/
+  01_rescue/          SystemRescue
+  02_partitioning/    GParted Live
+  03_imaging/         Rescuezilla
+  04_hardware/        Memtest86+ (grub-memtest.iso)
+  05_installers/      Ubuntu Desktop (+Server opcional)
+    windows/          ISO de Windows manual + WINDOWS_ISO_REGISTRO.md
+  06_wipe/            ShredOS (solo con autorizacion)
 tools/
-  windows/
-  ventoy/
+  windows/            Rufus, KeePassXC, TestDisk/PhotoRec, Sysinternals, MSERT
+    portables/        opcionales (7-Zip, Notepad++)
+  ventoy/             instalador Ventoy descargado
+  arsenal_scripts/    copia de scripts/ para uso offline
+drivers/
+  red/                packs manuales de red (ver docs/WINDOWS_ISO_Y_DRIVERS.md)
+  almacenamiento/     packs manuales RST/VMD/NVMe
 case_notes/
-docs/
+docs/                 PLAYBOOKS, guias, checklist, chuleta (copia Export-ToUsb)
+ventoy/ventoy.json    alias de menu para todas las ISO del manifiesto
 ```
 

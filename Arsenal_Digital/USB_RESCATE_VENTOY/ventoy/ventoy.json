@@ -5,18 +5,12 @@
     { "VTOY_SECONDARY_BOOT_MENU": "1" }
   ],
   "menu_alias": [
-    {
-      "image": "/ISO/01_rescue/systemrescue-13.01-amd64.iso",
-      "alias": "SystemRescue 13.01 - reparacion avanzada"
-    },
-    {
-      "image": "/ISO/02_partitioning/gparted-live-1.8.1-3-amd64.iso",
-      "alias": "GParted Live 1.8.1-3 - particiones"
-    },
-    {
-      "image": "/ISO/03_imaging/rescuezilla-2.6.2-64bit.resolute.iso",
-      "alias": "Rescuezilla 2.6.2 - imagen y restauracion"
-    }
+    { "image": "/ISO/01_rescue/systemrescue-13.04-amd64.iso", "alias": "SystemRescue 13.04 - reparacion avanzada" },
+    { "image": "/ISO/02_partitioning/gparted-live-1.8.1-3-amd64.iso", "alias": "GParted Live 1.8.1-3 - particiones" },
+    { "image": "/ISO/03_imaging/rescuezilla-2.6.2-64bit.resolute.iso", "alias": "Rescuezilla 2.6.2 - imagen y restauracion" },
+    { "image": "/ISO/04_hardware/grub-memtest.iso", "alias": "Memtest86+ - diagnostico de RAM" },
+    { "image": "/ISO/05_installers/ubuntu-26.04-desktop-amd64.iso", "alias": "Ubuntu 26.04 LTS Desktop - live/instalador" },
+    { "image": "/ISO/05_installers/ubuntu-26.04-live-server-amd64.iso", "alias": "Ubuntu 26.04 LTS Server (opcional) - instalador" },
+    { "image": "/ISO/06_wipe/shredos-latest-x86_64-lite.iso", "alias": "ShredOS - borrado seguro (solo con autorizacion)" }
   ]
 }
-

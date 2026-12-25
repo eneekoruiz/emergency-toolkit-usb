@@ -10,6 +10,7 @@ param(
     [switch]$RefreshWindowsFieldKit,
     [switch]$RefreshAllPayloads,
     [switch]$SkipDownloads,
+    [switch]$IncludeOptional,
     [string]$ReportPath
 )
 
@@ -40,6 +41,7 @@ function Invoke-Step {
 if (-not $SkipDownloads) {
     $buildArgs = @{}
     if ($RefreshAllPayloads) { $buildArgs.Force = $true }
+    if ($IncludeOptional) { $buildArgs.IncludeOptional = $true }
     Invoke-Step -Name 'Payload manifest download/verify' -Action { & (Join-Path $ScriptRoot 'Build-Arsenal.ps1') @buildArgs }
 
     if ($RefreshWindowsFieldKit) {

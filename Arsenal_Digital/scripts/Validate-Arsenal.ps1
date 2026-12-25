@@ -2,8 +2,11 @@
 .SYNOPSIS
     Valida consistencia operativa del Arsenal Digital.
 .DESCRIPTION
-    Comprueba parseo de scripts, presencia de payloads criticos, sidecars SHA-256, edad de MSERT,
-    y existencia de playbooks/protocolos minimos. No modifica archivos.
+    Comprueba parseo de scripts, manifiesto tools.json (ids unicos, payloads
+    derivados del manifiesto en vez de rutas fijas con version), sidecars
+    SHA-256, edad/firma de MSERT, ventoy.json y documentos obligatorios.
+    Los assets marcados optional=true en el manifiesto solo avisan si faltan.
+    No modifica archivos.
 #>
 [CmdletBinding()]
 param(
@@ -21,6 +24,11 @@ $failures = New-Object System.Collections.Generic.List[string]
 $warnings = New-Object System.Collections.Generic.List[string]
 function Add-Failure([string]$Message) { $failures.Add($Message) | Out-Null }
 function Add-Warning([string]$Message) { $warnings.Add($Message) | Out-Null }
+function Get-Prop {
+    param([pscustomobject]$Object, [string]$Name, $Default = $null)
+    if ($Object.PSObject.Properties.Name -contains $Name) { return $Object.$Name }
+    return $Default
+}
 
 Get-ChildItem -Path (Join-Path $Root 'scripts') -Filter '*.ps1' | ForEach-Object {
     $scriptFile = $_
@@ -28,49 +36,88 @@ Get-ChildItem -Path (Join-Path $Root 'scripts') -Filter '*.ps1' | ForEach-Object
     catch { Add-Failure "PowerShell parse failed: $($scriptFile.Name): $($_.Exception.Message)" }
 }
 
-$critical = @(
-    'USB_PRIVACIDAD_TAILS\images\tails-amd64-7.9.1.img',
-    'USB_RESCATE_VENTOY\ISO\01_rescue\systemrescue-13.01-amd64.iso',
-    'USB_RESCATE_VENTOY\ISO\03_imaging\rescuezilla-2.6.2-64bit.resolute.iso',
-    'USB_RESCATE_VENTOY\ISO\04_hardware\grub-memtest.iso',
-    'USB_RESCATE_VENTOY\ISO\05_installers\ubuntu-26.04-desktop-amd64.iso',
-    'USB_RESCATE_VENTOY\ISO\05_installers\ubuntu-26.04-live-server-amd64.iso',
-    'USB_RESCATE_VENTOY\ISO\06_wipe\shredos-2025.11_30_x86-64_v0.41_20260520_lite.iso',
-    'USB_RESCATE_VENTOY\tools\windows\msert-x64.exe',
-    'USB_RESCATE_VENTOY\tools\windows\SysinternalsSuite.zip',
-    'USB_RESCATE_VENTOY\tools\windows\data-recovery\testdisk-7.2.win64.zip'
-)
-if (-not $SkipPayloadCheck) {
-    foreach ($rel in $critical) {
-        $path = Join-Path $Root $rel
-        if (-not (Test-Path $path)) { Add-Failure "Missing critical payload: $rel"; continue }
-        if (-not (Test-Path "$path.sha256")) { Add-Failure "Missing SHA-256 sidecar: $rel" }
-    }
+$manifestPath = Join-Path $Root '00_MANIFIESTOS\tools.json'
+$manifest = $null
+try { $manifest = Get-Content -Raw -Path $manifestPath | ConvertFrom-Json }
+catch { Add-Failure "tools.json no parsea: $($_.Exception.Message)" }
 
-    $msert = Join-Path $Root 'USB_RESCATE_VENTOY\tools\windows\msert-x64.exe'
-    if (Test-Path $msert) {
-        $age = ((Get-Date) - (Get-Item $msert).LastWriteTime).TotalDays
-        if ($age -gt 10) { Add-Warning "MSERT older than 10 days: $([math]::Round($age,1)) days" }
-        $sig = Get-AuthenticodeSignature -FilePath $msert
-        if ($sig.Status -ne 'Valid' -or -not $sig.SignerCertificate -or $sig.SignerCertificate.Subject -notmatch 'Microsoft Corporation') {
-            Add-Failure "MSERT signature invalid: $($sig.Status)"
+if ($manifest) {
+    $ids = @($manifest.assets | ForEach-Object { $_.id })
+    $dupes = $ids | Group-Object | Where-Object { $_.Count -gt 1 }
+    foreach ($dupe in $dupes) { Add-Failure "Id duplicado en tools.json: $($dupe.Name)" }
+
+    if (-not $SkipPayloadCheck) {
+        foreach ($asset in $manifest.assets) {
+            if ((Get-Prop $asset 'enabled' $true) -eq $false) { continue }
+            $optional = [bool](Get-Prop $asset 'optional' $false)
+            $destDir = Join-Path $Root ([string]$asset.destination -replace '/', '\')
+            # Nombre estable del manifiesto; si contiene 'latest', acepta tambien
+            # el nombre real de la release (compatibilidad con descargas antiguas).
+            $pattern = [string]$asset.fileName -replace 'latest', '*'
+            $found = @()
+            if (Test-Path $destDir) {
+                $found = @(Get-ChildItem -Path $destDir -Filter $pattern -File -ErrorAction SilentlyContinue)
+            }
+            if ($found.Count -eq 0) {
+                $msg = "Missing payload: $($asset.id) ($($asset.destination)/$($asset.fileName))"
+                if ($optional) { Add-Warning "$msg [opcional]" } else { Add-Failure $msg }
+                continue
+            }
+            foreach ($file in $found) {
+                if (-not (Test-Path "$($file.FullName).sha256")) {
+                    $msg = "Missing SHA-256 sidecar: $($file.FullName)"
+                    if ($optional) { Add-Warning "$msg [opcional]" } else { Add-Failure $msg }
+                }
+            }
         }
+
+        # Payloads que no salen del manifiesto: Memtest extraido y field kit Windows.
+        $memtestIso = @(Get-ChildItem -Path (Join-Path $Root 'USB_RESCATE_VENTOY\ISO\04_hardware') -Filter '*.iso' -File -ErrorAction SilentlyContinue)
+        if ($memtestIso.Count -eq 0) {
+            Add-Warning 'Memtest86+ ISO no extraida todavia: ejecuta scripts\Expand-HardwarePayloads.ps1'
+        }
+        foreach ($rel in @('USB_RESCATE_VENTOY\tools\windows\msert-x64.exe', 'USB_RESCATE_VENTOY\tools\windows\SysinternalsSuite.zip')) {
+            if (-not (Test-Path (Join-Path $Root $rel))) {
+                Add-Failure "Missing critical payload: $rel (ejecuta scripts\Install-WindowsFieldKit.ps1)"
+            }
+        }
+
+        $msert = Join-Path $Root 'USB_RESCATE_VENTOY\tools\windows\msert-x64.exe'
+        if (Test-Path $msert) {
+            $age = ((Get-Date) - (Get-Item $msert).LastWriteTime).TotalDays
+            if ($age -gt 10) { Add-Warning "MSERT older than 10 days: $([math]::Round($age,1)) days" }
+            $sig = Get-AuthenticodeSignature -FilePath $msert
+            if ($sig.Status -ne 'Valid' -or -not $sig.SignerCertificate -or $sig.SignerCertificate.Subject -notmatch 'Microsoft Corporation') {
+                Add-Failure "MSERT signature invalid: $($sig.Status)"
+            }
+        }
+    } else {
+        Write-Host 'Skipping physical ISO and binary payload checks in CI mode.'
     }
-} else {
-    Write-Host 'Skipping physical ISO and binary payload checks in CI mode.'
 }
+
+$ventoyJson = Join-Path $Root 'USB_RESCATE_VENTOY\ventoy\ventoy.json'
+try { Get-Content -Raw -Path $ventoyJson | ConvertFrom-Json | Out-Null }
+catch { Add-Failure "ventoy.json no parsea: $($_.Exception.Message)" }
 
 $requiredDocs = @(
     'README_OPERATIVO.md',
     'TESTED_BOOT_MATRIX.md',
     'OPERATIONAL_ACCEPTANCE_CHECKLIST.md',
+    'INVENTARIO_HARDWARE.md',
+    'PLAYBOOKS',
     'USB_RESCATE_VENTOY\docs\DATA_RECOVERY.md',
     'USB_RESCATE_VENTOY\docs\WINDOWS_FIELD_KIT.md',
+    'USB_RESCATE_VENTOY\docs\VENTOY_INSTALACION.md',
+    'USB_RESCATE_VENTOY\docs\WINDOWS_ISO_Y_DRIVERS.md',
+    'USB_RESCATE_VENTOY\docs\PORTABLES_OPCIONALES.md',
     'SECRETS\PROTOCOLO_BOVEDA.md'
 )
 foreach ($rel in $requiredDocs) {
     if (-not (Test-Path (Join-Path $Root $rel))) { Add-Failure "Missing required doc: $rel" }
 }
+$emergencySheet = Join-Path (Split-Path -Parent $Root) 'EMERGENCIA_1_PAGINA.md'
+if (-not (Test-Path $emergencySheet)) { Add-Failure 'Missing required doc: EMERGENCIA_1_PAGINA.md (raiz del repo)' }
 
 if ($warnings.Count -gt 0) { $warnings | ForEach-Object { Write-Warning $_ } }
 if ($failures.Count -gt 0) {

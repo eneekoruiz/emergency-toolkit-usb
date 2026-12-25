@@ -39,16 +39,23 @@
 - `scripts/Download-EmergencyTools.ps1`: automatiza descarga de Sysinternals (evitando falsos positivos).
 - `scripts/Get-WindowsISO.ps1`: instrucciones/helpers para obtener ISOs de Windows limpias.
 - `scripts/Backup-WindowsDrivers.ps1`: extrae todos los drivers del PC (ideal antes de formatear).
-- `scripts/Collect-TriageData.ps1`: (NUEVO) recolección en vivo de procesos, red y servicios a CSV.
-- `scripts/Test-HardwareHealth.ps1`: (NUEVO) diagnóstico S.M.A.R.T de discos y memoria vía WMI.
-- `scripts/Initialize-IncidentWorkspace.ps1`: (NUEVO) andamiaje rápido de carpetas estructuradas para un caso.
-- `scripts/Repair-WindowsSystemFiles.ps1`: (NUEVO) automatiza SFC /scannow y DISM RestoreHealth.
-- `scripts/Export-EventLogs.ps1`: (NUEVO) comprime y exporta logs .evtx de Windows para análisis forense.
-- `scripts/Backup-NetworkConfig.ps1`: (NUEVO) vuelca tabla de enrutamiento, IPs y firewall a txt.
-- `scripts/Export-SystemInventory.ps1`: (NUEVO) extrae número de serie, licencia de Windows (Product Key) y software.
-- `scripts/Secure-WipeFile.ps1`: (NUEVO) trituradora quirúrgica para borrado seguro DoD de archivos/carpetas sueltas.
-- `scripts/Start-ArsenalAudit.ps1`: (NUEVO) Inicia una transcripción inmutable de la sesión de respuesta a incidentes.
-- `scripts/Query-VirusTotal.ps1`: (NUEVO) Automatización de Threat Intelligence. Consulta hashes en la API de VT.
+- `scripts/Collect-TriageData.ps1`: recolección en vivo de procesos, red y servicios a CSV.
+- `scripts/Test-HardwareHealth.ps1`: diagnóstico S.M.A.R.T de discos y memoria vía WMI.
+- `scripts/Initialize-IncidentWorkspace.ps1`: andamiaje rápido de carpetas estructuradas para un caso.
+- `scripts/Repair-WindowsSystemFiles.ps1`: automatiza SFC /scannow y DISM RestoreHealth.
+- `scripts/Export-EventLogs.ps1`: comprime y exporta logs .evtx de Windows para análisis forense.
+- `scripts/Backup-NetworkConfig.ps1`: vuelca tabla de enrutamiento, IPs y firewall a txt.
+- `scripts/Export-SystemInventory.ps1`: extrae número de serie, licencia de Windows (Product Key) y software.
+- `scripts/Secure-WipeFile.ps1`: trituradora quirúrgica para borrado seguro DoD de archivos/carpetas sueltas.
+- `scripts/Start-ArsenalAudit.ps1`: Inicia una transcripción inmutable de la sesión de respuesta a incidentes.
+- `scripts/Query-VirusTotal.ps1`: Automatización de Threat Intelligence. Consulta hashes en la API de VT.
+
+- `scripts/Install-ArsenalFolder.ps1`: crea la estructura de carpetas del arsenal.
+- `scripts/Install-WindowsFieldKit.ps1`: Sysinternals + MSERT verificando firma Microsoft.
+- `scripts/Network-Triage.ps1`: triaje rapido de red en vivo.
+- `scripts/Repair-WindowsBoot-Runbook.ps1`: runbook guiado de reparacion de arranque/BCD.
+- `scripts/Expand-HardwarePayloads.ps1`: extrae la ISO de Memtest86+ como `grub-memtest.iso` (nombre estable).
+- `scripts/Export-ToUsb.ps1`: copia rescate + documentacion offline al USB Ventoy (Tails nunca como archivo).
 
 ## Infraestructura de Grado Empresarial (CI/CD)
 
@@ -60,7 +67,7 @@ Este repositorio incorpora **Integración Continua (GitHub Actions)** a través 
 - **`SECRETS/`**: Protocolo de bóveda segura. Un lugar dedicado para gestionar contraseñas temporales mediante KeePassXC o VeraCrypt sin comprometer texto plano.
 - **`INVENTARIO_HARDWARE.md`**: Checklist físico de cables, adaptadores y herramientas necesarias antes de cualquier salida a campo.
 - **`USB_AUDITORIA_KALI/`**: (Opcional/Aislado) Estructura preparada para alojar entornos ofensivos, exploits y diccionarios, manteniéndolo separado del entorno de rescate legítimo.
-- **`THREAT_HUNTING/`**: (NUEVO) Base de conocimientos para YARA rules e Indicadores de Compromiso. Separado para evitar bloqueos por falsos positivos del AV local.
+- **`THREAT_HUNTING/`**: Base de conocimientos para YARA rules e Indicadores de Compromiso. Separado para evitar bloqueos por falsos positivos del AV local.
 
 
 ## Validacion de nivel 100

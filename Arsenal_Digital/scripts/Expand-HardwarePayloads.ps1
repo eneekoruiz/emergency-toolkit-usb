@@ -21,7 +21,8 @@ Expand-Archive -Path $zip.FullName -DestinationPath $temp -Force
 
 $iso = Get-ChildItem -Path $temp -Filter '*.iso' -Recurse -File | Select-Object -First 1
 if (-not $iso) { throw "No ISO found inside $($zip.Name)" }
-$target = Join-Path $HardwareIsoDir $iso.Name
+# Nombre estable para ventoy.json y Validate-Arsenal, sea cual sea el nombre interno del ZIP.
+$target = Join-Path $HardwareIsoDir 'grub-memtest.iso'
 if ((Test-Path $target) -and -not $Force) {
     Write-Host "Already extracted: $target"
 } else {

@@ -19,16 +19,16 @@ if (-not $isAdmin) {
 }
 
 Write-Host "`nFase 1: System File Checker (SFC)..." -ForegroundColor Yellow
-Write-Host "Esto revisarǭ y repararǭ archivos base protegidos de Windows. Tardarǭ unos minutos."
+Write-Host "Esto revisara y reparara archivos base protegidos de Windows. Tardara unos minutos."
 sfc /scannow
 
 Write-Host "`nFase 2: DISM (Deployment Image Servicing and Management)..." -ForegroundColor Yellow
-Write-Host "Esto repararǭ la imagen de fondo (Almacn de componentes) desde los servidores de Microsoft."
+Write-Host "Esto reparara la imagen de fondo (Almacen de componentes) desde los servidores de Microsoft."
 Write-Host "Requiere conexin a Internet activa."
 DISM /Online /Cleanup-Image /RestoreHealth
 
 Write-Host "`nFase 3: Ejecutando SFC de nuevo por seguridad (Crucial tras DISM)..." -ForegroundColor Yellow
 sfc /scannow
 
-Write-Host "`nProceso completado. Si el sistema sigo fallando tras reiniciar, considera una reparacin In-Place o el anǭlisis del hardware." -ForegroundColor Green
+Write-Host "`nProceso completado. Si el sistema sigue fallando tras reiniciar, considera una reparacion In-Place o el analisis del hardware." -ForegroundColor Green
 Read-Host "Presiona ENTER para salir"
