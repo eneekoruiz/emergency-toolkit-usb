@@ -1,19 +1,21 @@
 {
   "schemaVersion": 1,
-  "generatedOn": "2026-07-02",
+  "generatedOn": "2026-12-25",
   "downloadRoot": "downloads",
   "assets": [
     {
       "id": "tails-usb-image",
       "enabled": true,
       "profile": "USB_PRIVACIDAD_TAILS",
-      "version": "7.9.1",
-      "fileName": "tails-amd64-7.9.1.img",
+      "version": "7.19.1",
+      "fileName": "tails-amd64-7.19.1.img",
       "destination": "USB_PRIVACIDAD_TAILS/images",
-      "url": "https://download.tails.net/tails/stable/tails-amd64-7.9.1/tails-amd64-7.9.1.img",
-      "sha256": "669ec6667b0339f3aa784c3d2187b109b1965c6325540328102eef8c3cf5d8b8",
+      "url": "https://download.tails.net/tails/stable/tails-amd64-7.19.1/tails-amd64-7.19.1.img",
+      "sha256": "6275fd18fa2184b5decfd176d28d21e001619f9efe99bd18119f1f332fbc7970",
       "source": "https://tails.net/install/v2/Tails/amd64/stable/latest.json",
-      "purpose": "Imagen USB oficial de Tails para privacidad y persistencia cifrada."
+      "purpose": "Imagen USB oficial de Tails para privacidad y persistencia cifrada. Grabar en crudo (DD) en USB dedicado; nunca copiar como archivo.",
+      "sizeMB": 1819,
+      "license": "GPL-3.0 (Tails)"
     },
     {
       "id": "ventoy-windows",
@@ -25,19 +27,23 @@
       "url": "https://github.com/ventoy/Ventoy/releases/download/v1.1.16/ventoy-1.1.16-windows.zip",
       "sha256": "7db5b3a1e23af39d0a648843c263eb5cf51493ccbf2a38c6a4315db80a4f9b58",
       "source": "https://api.github.com/repos/ventoy/Ventoy/releases/latest",
-      "purpose": "Instalador Windows de Ventoy para crear el USB multiboot."
+      "purpose": "Instalador Windows de Ventoy para crear el USB multiboot.",
+      "sizeMB": 16,
+      "license": "GPL-3.0"
     },
     {
       "id": "systemrescue",
       "enabled": true,
       "profile": "USB_RESCATE_VENTOY",
-      "version": "13.01",
-      "fileName": "systemrescue-13.01-amd64.iso",
+      "version": "13.04",
+      "fileName": "systemrescue-13.04-amd64.iso",
       "destination": "USB_RESCATE_VENTOY/ISO/01_rescue",
-      "url": "https://fastly-cdn.system-rescue.org/releases/13.01/systemrescue-13.01-amd64.iso",
-      "sha256": "56289b690bc87c85d2b9eb35790319b2d42cbdafbeae476b601dc0576b040b65",
+      "url": "https://fastly-cdn.system-rescue.org/releases/13.04/systemrescue-13.04-amd64.iso",
+      "sha256": "0bceef177de6a39b7088a2625ab9100b953470d02948a03fe81f5ee9dba68938",
       "source": "https://www.system-rescue.org/Download/",
-      "purpose": "Entorno principal de reparacion, red, chroot, LUKS, LVM y recuperacion Linux."
+      "purpose": "Entorno principal de reparacion, red, chroot, LUKS, LVM y recuperacion Linux.",
+      "sizeMB": 1384,
+      "license": "GPL (varios componentes)"
     },
     {
       "id": "gparted-live",
@@ -49,7 +55,9 @@
       "url": "https://downloads.sourceforge.net/gparted/gparted-live-1.8.1-3-amd64.iso",
       "sha256": "3f66b2e10b8bb2c573ed6cdd3a9b54fd0a8e7690634ab6b15c3c8f517992d1a1",
       "source": "https://gparted.org/gparted-live/stable/CHECKSUMS.TXT",
-      "purpose": "Particionado visual cuando SystemRescue seria excesivo."
+      "purpose": "Particionado visual cuando SystemRescue seria excesivo.",
+      "sizeMB": 619,
+      "license": "GPL-2.0+"
     },
     {
       "id": "ubuntu-desktop-lts",
@@ -61,7 +69,9 @@
       "url": "https://releases.ubuntu.com/26.04/ubuntu-26.04-desktop-amd64.iso",
       "sha256": "487f87faaf547ea30e0aba4d5b53346292571256b25333a978db1692bcee9dd2",
       "source": "https://releases.ubuntu.com/26.04/SHA256SUMS",
-      "purpose": "Instalacion o live session de Ubuntu LTS para equipos de usuario."
+      "purpose": "Instalacion o live session de Ubuntu LTS para equipos de usuario.",
+      "sizeMB": 6217,
+      "license": "Software libre (varias licencias); marcas de Canonical"
     },
     {
       "id": "ubuntu-server-lts",
@@ -73,7 +83,10 @@
       "url": "https://releases.ubuntu.com/26.04/ubuntu-26.04-live-server-amd64.iso",
       "sha256": "dec49008a71f6098d0bcfc822021f4d042d5f2db279e4d75bdd981304f1ca5d9",
       "source": "https://releases.ubuntu.com/26.04/SHA256SUMS",
-      "purpose": "Instalacion segura de servidor Ubuntu LTS, reparacion por entorno instalador y provisionamiento."
+      "purpose": "Instalacion segura de servidor Ubuntu LTS, reparacion por entorno instalador y provisionamiento. OPCIONAL: solo con -IncludeOptional, para adelgazar el kit por defecto.",
+      "optional": true,
+      "sizeMB": 2783,
+      "license": "Software libre (varias licencias); marcas de Canonical"
     },
     {
       "id": "rescuezilla",
@@ -89,7 +102,9 @@
         "assetPattern": "rescuezilla-2.6.2-64bit.resolute.iso"
       },
       "source": "https://github.com/rescuezilla/rescuezilla/releases/tag/2.6.2",
-      "purpose": "Imagen y restauracion GUI compatible con Clonezilla."
+      "purpose": "Imagen y restauracion GUI compatible con Clonezilla.",
+      "sizeMB": 1642,
+      "license": "GPL-3.0"
     },
     {
       "id": "rufus",
@@ -105,7 +120,9 @@
         "assetPattern": "rufus-*.exe"
       },
       "source": "https://github.com/pbatard/rufus/releases/latest",
-      "purpose": "Alternativa limpia para grabar imagenes cuando Ventoy falle."
+      "purpose": "Alternativa limpia para grabar imagenes cuando Ventoy falle.",
+      "sizeMB": 2,
+      "license": "GPL-3.0"
     },
     {
       "id": "keepassxc-portable",
@@ -118,10 +135,12 @@
         "owner": "keepassxreboot",
         "repo": "keepassxc",
         "tag": "latest",
-        "assetPattern": "KeePassXC-*-Win64.zip"
+        "assetPattern": "KeePassXC-*-x64.zip"
       },
       "source": "https://github.com/keepassxreboot/keepassxc/releases/latest",
-      "purpose": "Gestion de credenciales offline en KDBX con paquete Win64 ZIP verificable."
+      "purpose": "Gestion de credenciales offline en KDBX con paquete x64 ZIP verificable (antes Win64.zip; el patron cambio en 2.8.0).",
+      "sizeMB": 67,
+      "license": "GPL-2.0/GPL-3.0"
     },
     {
       "id": "testdisk-photorec-win64",
@@ -133,7 +152,9 @@
       "url": "https://www.cgsecurity.org/testdisk-7.2.win64.zip",
       "sha256": "e97e203ce77b6b1a3a37d01beccf069dc6c4632b579ffbb82ae739cdda229f38",
       "source": "https://www.cgsecurity.org/testdisk_sha256.txt",
-      "purpose": "TestDisk y PhotoRec portables para recuperar particiones, boot sectors y archivos desde Windows."
+      "purpose": "TestDisk y PhotoRec portables para recuperar particiones, boot sectors y archivos desde Windows.",
+      "sizeMB": 26,
+      "license": "GPL-2.0+"
     },
     {
       "id": "memtest86plus",
@@ -145,13 +166,15 @@
       "url": "https://memtest.org/download/v8.10/mt86plus_8.10_x86_64.grub.iso.zip",
       "sha256": "49a7ee7982d4683b8775ee9e79f499fc33d9ff0aac0a824243ab8462e2d14881",
       "source": "https://memtest.org/download/v8.10/sha256sum.txt",
-      "purpose": "Diagnostico de RAM open source; paquete ZIP oficial con ISO GRUB x86_64."
+      "purpose": "Diagnostico de RAM open source; paquete ZIP oficial con ISO GRUB x86_64.",
+      "sizeMB": 6,
+      "license": "GPL-2.0"
     },
     {
       "id": "shredos",
       "enabled": true,
       "profile": "USB_RESCATE_VENTOY",
-      "version": "v2025.11_30_x86-64_0.41",
+      "version": "latest",
       "fileName": "shredos-latest-x86_64-lite.iso",
       "destination": "USB_RESCATE_VENTOY/ISO/06_wipe",
       "github": {
@@ -161,7 +184,9 @@
         "assetPattern": "shredos-*_x86-64_*_lite.iso"
       },
       "source": "https://github.com/PartialVolume/shredos.x86_64/releases/latest",
-      "purpose": "Borrado seguro de discos basado en nwipe; usar solo con autorizacion explicita."
+      "purpose": "Borrado seguro de discos basado en nwipe; usar solo con autorizacion explicita.",
+      "sizeMB": 103,
+      "license": "GPL-2.0 (nwipe/ShredOS)"
     },
     {
       "id": "clonezilla-live",
@@ -173,7 +198,48 @@
       "url": "https://sourceforge.net/projects/clonezilla/files/clonezilla_live_stable/3.3.2-31/clonezilla-live-3.3.2-31-amd64.iso/download",
       "sha256": null,
       "source": "https://clonezilla.org/downloads/download.php?branch=stable",
-      "purpose": "Clonacion avanzada. Desactivado hasta disponer de SHA-256 oficial facil de auditar."
+      "purpose": "Clonacion avanzada. Desactivado hasta disponer de SHA-256 oficial facil de auditar.",
+      "sizeMB": 487,
+      "license": "GPL-2.0+"
+    },
+    {
+      "id": "7zip-x64",
+      "enabled": true,
+      "optional": true,
+      "profile": "USB_RESCATE_VENTOY",
+      "version": "latest",
+      "fileName": "7z-latest-x64.exe",
+      "destination": "USB_RESCATE_VENTOY/tools/windows/portables",
+      "github": {
+        "owner": "ip7z",
+        "repo": "7zip",
+        "tag": "latest",
+        "assetPattern": "7z*-x64.exe"
+      },
+      "source": "https://github.com/ip7z/7zip/releases/latest",
+      "purpose": "OPCIONAL: instalador oficial 7-Zip x64 para abrir archivos en el equipo rescatado.",
+      "sizeMB": 2,
+      "license": "LGPL-2.1+ (con excepcion unRAR)"
+    },
+    {
+      "id": "notepadpp-portable",
+      "enabled": true,
+      "optional": true,
+      "profile": "USB_RESCATE_VENTOY",
+      "version": "latest",
+      "fileName": "npp-latest.portable.x64.zip",
+      "destination": "USB_RESCATE_VENTOY/tools/windows/portables",
+      "github": {
+        "owner": "notepad-plus-plus",
+        "repo": "notepad-plus-plus",
+        "tag": "latest",
+        "assetPattern": "npp.*.portable.x64.zip"
+      },
+      "source": "https://github.com/notepad-plus-plus/notepad-plus-plus/releases/latest",
+      "purpose": "OPCIONAL: editor portable Notepad++ x64 para logs/configs en campo.",
+      "sizeMB": 8,
+      "license": "GPL-3.0"
     }
-  ]
+  ],
+  "notes": "sizeMB aproximado (verificado por Content-Length/digest el 2026-12-25 cuando consta). optional=true: solo se descarga con Build-Arsenal.ps1 -IncludeOptional."
 }

@@ -3,7 +3,7 @@
     Consulta la API de VirusTotal para un archivo sospechoso.
 .DESCRIPTION
     Calcula el hash SHA-256 de un archivo local y consulta su estado en VirusTotal 
-    de manera automática. Requiere una API Key configurada.
+    de manera automatica. Requiere una API Key configurada.
 #>
 param(
     [Parameter(Mandatory=$true, HelpMessage="Ruta al archivo sospechoso a escanear")]
@@ -13,14 +13,14 @@ param(
 $secretPath = Join-Path (Split-Path -Parent $MyInvocation.MyCommand.Definition) "..\SECRETS\VT_API_KEY.txt"
 
 if (-not (Test-Path $secretPath)) {
-    Write-Error "No se encontró VT_API_KEY.txt en la carpeta SECRETS."
+    Write-Error "No se encontro VT_API_KEY.txt en la carpeta SECRETS."
     Write-Host "Por favor, crea el archivo y pega tu API Key de VirusTotal dentro." -ForegroundColor Yellow
     exit 1
 }
 
 $apiKey = (Get-Content -Path $secretPath -TotalCount 1).Trim()
 if ([string]::IsNullOrWhiteSpace($apiKey)) {
-    Write-Error "La API Key está vacía."
+    Write-Error "La API Key esta vacia."
     exit 1
 }
 
@@ -49,14 +49,14 @@ try {
     Write-Host "Limpio    : $($stats.undetected)" -ForegroundColor Green
     
     if ($stats.malicious -gt 0) {
-        Write-Host "`n¡ALERTA! El archivo es conocido como MALICIOSO por varios motores." -ForegroundColor Red
+        Write-Host "`nALERTA! El archivo es conocido como MALICIOSO por varios motores." -ForegroundColor Red
     } elseif ($stats.undetected -gt 0 -and $stats.malicious -eq 0) {
-        Write-Host "`nEl archivo parece limpio según los motores actuales." -ForegroundColor Green
+        Write-Host "`nEl archivo parece limpio segun los motores actuales." -ForegroundColor Green
     }
 } catch {
     if ($_.Exception.Response.StatusCode -eq 'NotFound') {
         Write-Host "`nEl archivo no existe en la base de datos de VirusTotal. (Hash desconocido)" -ForegroundColor Yellow
     } else {
-        Write-Error "Error de conexión con la API: $($_.Exception.Message)"
+        Write-Error "Error de conexion con la API: $($_.Exception.Message)"
     }
 }

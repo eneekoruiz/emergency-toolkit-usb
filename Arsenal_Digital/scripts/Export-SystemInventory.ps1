@@ -54,7 +54,7 @@ $content += "Version  : $($os.Version)"
 $content += "Arquitect: $($os.OSArchitecture)"
 
 # 4. Software Instalado (Uninstall Key)
-Write-Host "-> Recolectando Software Instalado (Tardarǭ unos segundos)..."
+Write-Host "-> Recolectando Software Instalado (Tardara unos segundos)..."
 $content += "`n[ SOFTWARE INSTALADO ]"
 $paths = @(
     "HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*",

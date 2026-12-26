@@ -47,7 +47,9 @@ function Get-GitHubReleaseAsset {
     }
 
     $release = Invoke-RestMethod -Uri $uri -Headers @{ 'User-Agent' = 'EmergencyToolKitUSB' }
-    $asset = $release.assets | Where-Object { $_.name -like $GitHub.assetPattern } | Select-Object -First 1
+    $asset = $release.assets |
+        Where-Object { $_.name -like $GitHub.assetPattern -and $_.name -notmatch 'arm64|_x86|\.sig$|\.DIGEST$' } |
+        Select-Object -First 1
     if (-not $asset) {
         throw "No GitHub asset matched pattern '$($GitHub.assetPattern)' in $($GitHub.owner)/$($GitHub.repo)."
     }
@@ -80,8 +82,9 @@ function Get-JsonProperty {
 function Save-Asset {
     param([pscustomobject]$Asset)
 
-    if (-not $IncludeOptional -and $Asset.enabled -eq $false) {
-        Write-Audit -Event 'skip_optional' -Data @{ id = $Asset.id; reason = 'disabled in manifest' }
+    $isOptional = ($Asset.PSObject.Properties.Name -contains 'optional') -and [bool]$Asset.optional
+    if (-not $IncludeOptional -and ($Asset.enabled -eq $false -or $isOptional)) {
+        Write-Audit -Event 'skip_optional' -Data @{ id = $Asset.id; reason = 'disabled or optional in manifest' }
         return
     }
 
@@ -94,7 +97,10 @@ function Save-Asset {
         $githubAsset = Get-GitHubReleaseAsset -GitHub $Asset.github
         $resolvedUrl = $githubAsset.Url
         if ($githubAsset.Sha256) { $resolvedHash = $githubAsset.Sha256 }
-        if ($Asset.fileName -like '*latest*') { $resolvedFileName = $githubAsset.FileName }
+        # Nombre local estable del manifiesto (p. ej. rufus-latest.exe): asi
+        # ventoy.json/Validate no se rompen al actualizar la release. La
+        # version real queda en el audit log y en el sidecar.
+        Write-Audit -Event 'github_asset_resolved' -Data @{ id = $Asset.id; releaseFile = $githubAsset.FileName; localFile = $resolvedFileName }
         $resolvedVersion = $githubAsset.Version
     }
 
@@ -138,7 +144,10 @@ function Save-Asset {
 try {
     $manifest = Get-Content -Raw -Path $ManifestPath | ConvertFrom-Json
     if ($PlanOnly) {
-        $manifest.assets | Where-Object { $IncludeOptional -or $_.enabled -ne $false } | Select-Object id, enabled, profile, version, fileName, destination, source | Format-Table -AutoSize
+        $planned = @($manifest.assets | Where-Object { $IncludeOptional -or ($_.enabled -ne $false -and -not (($_.PSObject.Properties.Name -contains 'optional') -and [bool]$_.optional)) })
+        $planned | Select-Object id, enabled, optional, profile, version, sizeMB, license, fileName, destination | Format-Table -AutoSize
+        $totalMB = ($planned | Measure-Object -Property sizeMB -Sum).Sum
+        Write-Host ("Descarga estimada: {0:N0} MB ({1:N1} GB) en {2} assets. Sin -IncludeOptional se omiten los opcionales." -f $totalMB, ($totalMB / 1024), $planned.Count)
         Write-Audit -Event 'plan_only_complete' -Data @{ root = $Root; count = @($manifest.assets).Count }
         return
     }

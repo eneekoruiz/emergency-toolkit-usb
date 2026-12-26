@@ -6,7 +6,7 @@
     del sistema actual y los guarda en archivos CSV dentro de una carpeta especfica.
     Ideal para ejecutar en cuanto llegas a un PC comprometido antes de apagarlo.
 .PARAMETER Destination
-    Directorio donde se guardarǭ la evidencia.
+    Directorio donde se guardara la evidencia.
 #>
 param (
     [Parameter(Mandatory=$true)]

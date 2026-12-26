@@ -2,7 +2,7 @@
 .SYNOPSIS
     Exporta todos los registros de eventos de Windows (.evtx).
 .DESCRIPTION
-    Ideal para extraccin rpida de evidencias o diagnstico. Comprime la carpeta 
+    Ideal para extraccion rapida de evidencias o diagnostico. Comprime la carpeta 
     completa de EventLogs (Application, Security, System, etc.) hacia el USB.
 #>
 param(

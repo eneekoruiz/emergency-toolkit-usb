@@ -1,8 +1,8 @@
 <#
 .SYNOPSIS
-    Realiza diagnstico de hardware bsico (Discos y Memoria).
+    Realiza diagnostico de hardware basico (Discos y Memoria).
 .DESCRIPTION
-    Revisa el estado S.M.A.R.T de los discos fsicos, la degradacin de la batera (en portǭtiles) 
+    Revisa el estado S.M.A.R.T de los discos fisicos, la degradacion de la bateria (en portatiles) 
     y busca errores de memoria reportados a Windows.
 #>
 
@@ -28,12 +28,12 @@ Write-Host "`n[2] BATERA (Si aplica)" -ForegroundColor Yellow
 try {
     $battery = Get-WmiObject Win32_Battery -ErrorAction Stop
     if ($battery) {
-        Write-Host "Batera detectada. Estado de carga: $($battery.EstimatedChargeRemaining)%"
+        Write-Host "Batera detectoada. Estado de carga: $($battery.EstimatedChargeRemaining)%"
     } else {
-        Write-Host "No se detect batera (Equipo de sobremesa)."
+        Write-Host "No se detecto bateria (Equipo de sobremesa)."
     }
 } catch {
-    Write-Host "Sin informacin de batera."
+    Write-Host "Sin informacion de bateria."
 }
 
 Write-Host "`n[3] MEMORIA RAM" -ForegroundColor Yellow
@@ -45,4 +45,4 @@ foreach ($stick in $ram) {
 }
 Write-Host "Total RAM: $totalGB GB"
 
-Write-Host "`nDiagnstico bsico completado. Si notas inestabilidad extrema, usa Memtest86+ desde Ventoy." -ForegroundColor Cyan
+Write-Host "`nDiagnstico basico completado. Si notas inestabilidad extrema, usa Memtest86+ desde Ventoy." -ForegroundColor Cyan
