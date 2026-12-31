@@ -38,5 +38,41 @@ foreach ($asset in $manifest.assets | Where-Object { Test-AssetWanted -Asset $_ 
     Assert-That "$($asset.id): tiene hash o release con digest" (($names -contains 'github') -or ($names -contains 'sha256' -and $asset.sha256 -match '^[a-f0-9]{64}$'))
 }
 
+# Los dos verificadores, con archivos inventados: tienen que decir lo mismo.
+$ErrorActionPreference = 'Continue'
+$shell = (Get-Process -Id $PID).Path
+$temp = Join-Path ([IO.Path]::GetTempPath()) "arsenal-$PID"
+New-Item -ItemType Directory -Force -Path (Join-Path $temp 'sub [1]') | Out-Null
+$payload = Join-Path $temp 'sub [1]/disco [x].iso'
+[IO.File]::WriteAllText($payload, 'fixture')
+$hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $payload).Hash.ToLowerInvariant()
+$cases = @(
+    @{ What = 'el hash con su nombre, como lo escriben los scripts'; Text = "$hash *disco [x].iso`r`n"; Good = $true },
+    @{ What = 'solo el hash, en mayusculas y con un comentario'; Text = "# SHA-256`n$($hash.ToUpperInvariant())"; Good = $true },
+    @{ What = 'un archivo cambiado'; Text = ('0' * 64) + ' *disco [x].iso'; Good = $false },
+    @{ What = 'un sidecar sin hash'; Text = 'vacio'; Good = $false },
+    @{ What = 'un sidecar sin su archivo'; Text = "$hash *falta.iso"; Name = 'falta.iso'; Good = $false },
+    @{ What = 'una carpeta sin sidecars'; Good = $false }
+)
+foreach ($case in $cases) {
+    Get-ChildItem -LiteralPath $temp -Recurse -Filter '*.sha256' | ForEach-Object { Remove-Item -LiteralPath $_.FullName }
+    $name = if ($case['Name']) { $case['Name'] } else { 'disco [x].iso' }
+    if ($case['Text']) { [IO.File]::WriteAllText((Join-Path $temp "sub [1]/$name.sha256"), $case['Text']) }
+    & $shell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $Root 'scripts/Verify-Arsenal.ps1') -Root $temp *> $null
+    Assert-That "Windows: $($case.What)" (($LASTEXITCODE -eq 0) -eq $case.Good)
+    if (Get-Command sh -ErrorAction SilentlyContinue) {
+        sh (Join-Path $Root 'scripts/verify-arsenal.sh') $temp *> $null
+        Assert-That "Linux: $($case.What)" (($LASTEXITCODE -eq 0) -eq $case.Good)
+    }
+}
+Remove-Item -LiteralPath $temp -Recurse -Force
+
+# Lo que necesita las carpetas del repo no se copia al pendrive, donde fallaria.
+$export = Get-Content -Raw (Join-Path $Root 'scripts/Export-ToUsb.ps1')
+foreach ($script in Get-ChildItem (Join-Path $Root 'scripts') -Filter '*.ps1' | Where-Object { $_.Name -ne 'New-RescueCaseLog.ps1' }) {
+    if ((Get-Content -Raw $script.FullName) -match 'USB_RESCATE_VENTOY|00_MANIFIESTOS') { Assert-That "$($script.Name) se queda en el PC" ($export -match "'$([regex]::Escape($script.Name))'") }
+}
+
 if ($script:failed) { Write-Host "$script:failed pruebas fallan." -ForegroundColor Red; exit 1 }
 Write-Host 'Todas las pruebas pasan.'
+exit 0 # si no, sale con el codigo del ultimo caso, que tiene que fallar

@@ -72,6 +72,8 @@ try {
     Write-Warning "No se pudo identificar la unidad destino: $($_.Exception.Message)"
 }
 
+# Preparan el pendrive desde el PC: necesitan las carpetas del repo y en el pendrive no funcionarian.
+$prepareOnly = @('Build-Arsenal.ps1', 'Download-EmergencyTools.ps1', 'Expand-HardwarePayloads.ps1', 'Export-ToUsb.ps1', 'Get-WindowsISO.ps1', 'Install-ArsenalFolder.ps1', 'Install-WindowsFieldKit.ps1', 'Prepare-Usb.ps1', 'Update-Arsenal.ps1', 'Validate-Arsenal.ps1', 'AssetSelection.ps1')
 $copies = @(
     @{ Source = Join-Path $Root 'USB_RESCATE_VENTOY'; Target = $rescueRoot },
     @{ Source = Join-Path $Root 'PLAYBOOKS'; Target = Join-Path $rescueRoot 'docs\PLAYBOOKS' },
@@ -99,7 +101,7 @@ foreach ($copy in $copies) {
     if (-not (Test-Path $copy.Source)) { Write-Warning "Origen no encontrado, se omite: $($copy.Source)"; continue }
     if ($PSCmdlet.ShouldProcess($copy.Target, "Copy from $($copy.Source)")) {
         New-Item -ItemType Directory -Force -Path $copy.Target | Out-Null
-        robocopy $copy.Source $copy.Target /E /R:2 /W:2 /NFL /NDL /NP | Out-Null
+        robocopy $copy.Source $copy.Target /E /R:2 /W:2 /NFL /NDL /NP /XF $prepareOnly | Out-Null
         if ($LASTEXITCODE -gt 7) { throw "Robocopy failed with code $LASTEXITCODE for $($copy.Source)" }
     }
 }
@@ -118,6 +120,6 @@ foreach ($dir in $emptyDirs) {
 }
 
 Write-Host 'Export complete (solo rescate). Tails: graba la .img en crudo en su USB dedicado; no se ha escrito nada en el USB de privacidad.'
-Write-Host "Comprueba la copia: .\Verify-Arsenal.ps1 -Root $rescueRoot"
+Write-Host "Comprueba la copia: .\Verify-Arsenal.ps1 -Root $rescueRoot (desde Linux: sh tools/arsenal_scripts/verify-arsenal.sh)"
 # Robocopy devuelve 1 cuando ha copiado bien: que no parezca un error a quien llame a este script.
 $global:LASTEXITCODE = 0
