@@ -1,0 +1,23 @@
+[package]
+name = "verificador-usb"
+version = "0.1.0"
+edition = "2021"
+description = "Experimento: verificador de manifiesto SHA-256 de un directorio/USB, binario único sin dependencias"
+license = "LicenseRef-Pendiente-De-Decidir-Por-El-Autor"
+
+[[bin]]
+name = "verificador-usb"
+path = "src/main.rs"
+
+# Sin dependencias a propósito: el experimento mide si un binario único
+# std-only aporta algo frente a Verify-Arsenal.ps1. SHA-256 va implementado
+# en src/main.rs y es uno de los puntos a auditar (ver docs/auditoria-experimento.md).
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
