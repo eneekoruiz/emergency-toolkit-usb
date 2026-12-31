@@ -9,7 +9,7 @@ $ErrorActionPreference = 'Stop'
 $ScriptRoot = if ($PSScriptRoot) { $PSScriptRoot } else { Split-Path -Parent $MyInvocation.MyCommand.Path }
 if (-not $Root) { $Root = (Resolve-Path (Join-Path $ScriptRoot '..')).Path }
 
-$shaFiles = Get-ChildItem -Path $Root -Recurse -Filter '*.sha256'
+$shaFiles = Get-ChildItem -Path $Root -Recurse -Filter '*.sha256' -ErrorAction SilentlyContinue # la raiz de una unidad tiene carpetas del sistema sin permiso
 if (-not $shaFiles) {
     Write-Warning "No .sha256 files found under $Root"
     exit 1

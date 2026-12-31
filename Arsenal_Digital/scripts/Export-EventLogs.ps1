@@ -18,7 +18,7 @@ $timestamp = Get-Date -Format "yyyyMMdd_HHmmss"
 $tempDir = Join-Path $env:TEMP "EventLogs_$timestamp"
 $zipFile = Join-Path $Destination "EventLogs_Backup_$timestamp.zip"
 
-Write-Host "Iniciando exportacin de Registros de Eventos a $Destination..." -ForegroundColor Cyan
+Write-Host "Iniciando exportacion de Registros de Eventos a $Destination..." -ForegroundColor Cyan
 
 try {
     # Usar wevtutil para exportar los 3 ms importantes por si la copia directa falla por bloqueos

@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Realiza un respaldo avanzado de la configuracin de red.
+    Realiza un respaldo avanzado de la configuracion de red.
 .DESCRIPTION
     Exporta adaptadores, IP, DNS, tabla de rutas (route print), ARP, 
     y reglas del firewall de Windows a un archivo de texto. 
@@ -18,7 +18,7 @@ if (-not (Test-Path $Destination)) {
 $timestamp = Get-Date -Format "yyyyMMdd_HHmm"
 $reportFile = Join-Path $Destination "NetworkConfigBackup_$timestamp.txt"
 
-Write-Host "Recolectando configuracin de red en $reportFile..." -ForegroundColor Cyan
+Write-Host "Recolectando configuracion de red en $reportFile..." -ForegroundColor Cyan
 
 $content = @()
 $content += "========================================="
@@ -51,4 +51,4 @@ $content += (netsh advfirewall show allprofiles)
 
 $content | Set-Content -Path $reportFile
 
-Write-Host "Configuracin respaldada con xito." -ForegroundColor Green
+Write-Host "Configuracion respaldada con exito." -ForegroundColor Green

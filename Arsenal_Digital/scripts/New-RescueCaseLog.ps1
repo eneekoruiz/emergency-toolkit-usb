@@ -8,6 +8,9 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
 $ScriptRoot = if ($PSScriptRoot) { $PSScriptRoot } else { Split-Path -Parent $MyInvocation.MyCommand.Path }
+# Ejecutado desde el propio pendrive (tools\arsenal_scripts), las notas van a su carpeta case_notes.
+$usbNotes = Join-Path $ScriptRoot '..\..\case_notes'
+if (-not $CaseRoot -and (Test-Path $usbNotes)) { $CaseRoot = (Resolve-Path $usbNotes).Path }
 if (-not $CaseRoot) { $CaseRoot = Join-Path (Resolve-Path (Join-Path $ScriptRoot '..')).Path 'USB_RESCATE_VENTOY\case_notes' }
 
 $safeName = ($CaseName -replace '[^a-zA-Z0-9._-]', '_')

@@ -23,17 +23,26 @@ Descarga estimada por defecto: unos 11,9 GB en total (rescate ~10,1 GB + Tails ~
 
 ## Prepararlo (Windows 10/11, PowerShell como administrador)
 
+Con Ventoy ya instalado en el pendrive (paso 1), todo lo demás es una orden:
+
 ```powershell
 cd Arsenal_Digital
-.\scripts\Build-Arsenal.ps1 -PlanOnly   # ver qué se descargaría (varios GB)
-.\scripts\Build-Arsenal.ps1             # descarga y verifica SHA-256 según manifiesto
-.\scripts\Install-WindowsFieldKit.ps1   # Sysinternals + MSERT, verifica firma Microsoft
+.\scripts\Prepare-Usb.ps1 -RescueDrive E:
+```
+
+Descarga (~12 GB), verifica, valida, copia y vuelve a comprobar los hashes ya en el pendrive. Se puede repetir si se corta. Por partes, para entender o repetir solo una:
+
+```powershell
+.\scripts\Build-Arsenal.ps1 -PlanOnly       # ver qué se descargaría (varios GB)
+.\scripts\Build-Arsenal.ps1                 # descarga y verifica SHA-256 según manifiesto
+.\scripts\Expand-HardwarePayloads.ps1       # saca la ISO de Memtest86+ de su ZIP (sin esto no sale en el menú)
+.\scripts\Install-WindowsFieldKit.ps1       # Sysinternals + MSERT, verifica firma Microsoft
 ```
 
 1. Instala Ventoy en el USB de rescate siguiendo `Arsenal_Digital/USB_RESCATE_VENTOY/docs/VENTOY_INSTALACION.md` (Ventoy2Disk, GPT para UEFI moderno, Secure Boot/enrolado de clave, actualización sin borrar ISO): esto borra el pendrive.
 2. Copia el contenido (incluye PLAYBOOKS y guías offline en `docs\`): `.\scripts\Export-ToUsb.ps1 -RescueDrive E: -WhatIf` para ensayar y luego sin `-WhatIf`. Comprueba dos veces la letra: el script muestra modelo/serie del destino y pide confirmación.
 3. Tails NO se copia como archivo: graba `tails-amd64-*.img` en crudo sobre su USB dedicado (Rufus en modo DD o balenaEtcher) y crea la persistencia cifrada en el primer arranque.
-4. Verifica: `.\scripts\Verify-Arsenal.ps1` y `.\scripts\Validate-Arsenal.ps1`.
+4. Verifica la copia, no solo el origen: `.\scripts\Verify-Arsenal.ps1 -Root E:\` y `.\scripts\Validate-Arsenal.ps1`. En la raíz del pendrive queda `EMPIEZA_AQUI.txt`, la chuleta de emergencia.
 5. Prueba de arranque real (VM y un equipo físico, UEFI/Secure Boot) y rellena `Arsenal_Digital/TESTED_BOOT_MATRIX.md`. Sin esto, el kit no está «listo para campo».
 
 ## Usarlo en una emergencia

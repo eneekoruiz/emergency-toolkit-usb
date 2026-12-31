@@ -1,9 +1,9 @@
 <#
 .SYNOPSIS
-    Recolecta informacin vital (triaje) de un sistema vivo (Incident Response).
+    Recolecta informacion vital (triaje) de un sistema vivo (Incident Response).
 .DESCRIPTION
-    Extrae procesos en ejecucin, conexiones de red activas, tareas programadas, y servicios 
-    del sistema actual y los guarda en archivos CSV dentro de una carpeta especfica.
+    Extrae procesos en ejecucion, conexiones de red activas, tareas programadas, y servicios 
+    del sistema actual y los guarda en archivos CSV dentro de una carpeta especifica.
     Ideal para ejecutar en cuanto llegas a un PC comprometido antes de apagarlo.
 .PARAMETER Destination
     Directorio donde se guardara la evidencia.
@@ -21,7 +21,7 @@ $timestamp = Get-Date -Format "yyyyMMdd_HHmmss"
 $outDir = Join-Path $Destination "Triage_$timestamp"
 New-Item -ItemType Directory -Path $outDir | Out-Null
 
-Write-Host "Iniciando recoleccin de triaje en vivo en $outDir" -ForegroundColor Cyan
+Write-Host "Iniciando recoleccion de triaje en vivo en $outDir" -ForegroundColor Cyan
 
 # Procesos
 Write-Host "-> Recolectando procesos..."
@@ -43,4 +43,4 @@ Get-ScheduledTask | Select-Object TaskName, TaskPath, State | Export-Csv (Join-P
 Write-Host "-> Recolectando usuarios locales..."
 Get-LocalUser | Select-Object Name, Enabled, LastLogon | Export-Csv (Join-Path $outDir "UsuariosLocales.csv") -NoTypeInformation
 
-Write-Host "Triaje finalizado con xito. Revisa la carpeta $outDir" -ForegroundColor Green
+Write-Host "Triaje finalizado con exito. Revisa la carpeta $outDir" -ForegroundColor Green

@@ -20,6 +20,8 @@ if ([enum]::GetNames([Net.SecurityProtocolType]) -contains 'Tls13') {
 }
 [Net.ServicePointManager]::SecurityProtocol = $tls
 
+. (Join-Path $ScriptRoot 'lib\AssetSelection.ps1')
+
 $LogDir = Join-Path $Root 'logs'
 New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
 $AuditPath = Join-Path $LogDir 'DOWNLOAD_AUDIT.jsonl'
@@ -47,9 +49,7 @@ function Get-GitHubReleaseAsset {
     }
 
     $release = Invoke-RestMethod -Uri $uri -Headers @{ 'User-Agent' = 'EmergencyToolKitUSB' }
-    $asset = $release.assets |
-        Where-Object { $_.name -like $GitHub.assetPattern -and $_.name -notmatch 'arm64|_x86|\.sig$|\.DIGEST$' } |
-        Select-Object -First 1
+    $asset = Select-ReleaseAsset -Assets $release.assets -Pattern $GitHub.assetPattern
     if (-not $asset) {
         throw "No GitHub asset matched pattern '$($GitHub.assetPattern)' in $($GitHub.owner)/$($GitHub.repo)."
     }
@@ -82,8 +82,7 @@ function Get-JsonProperty {
 function Save-Asset {
     param([pscustomobject]$Asset)
 
-    $isOptional = ($Asset.PSObject.Properties.Name -contains 'optional') -and [bool]$Asset.optional
-    if (-not $IncludeOptional -and ($Asset.enabled -eq $false -or $isOptional)) {
+    if (-not (Test-AssetWanted -Asset $Asset -IncludeOptional:$IncludeOptional)) {
         Write-Audit -Event 'skip_optional' -Data @{ id = $Asset.id; reason = 'disabled or optional in manifest' }
         return
     }
@@ -144,7 +143,7 @@ function Save-Asset {
 try {
     $manifest = Get-Content -Raw -Path $ManifestPath | ConvertFrom-Json
     if ($PlanOnly) {
-        $planned = @($manifest.assets | Where-Object { $IncludeOptional -or ($_.enabled -ne $false -and -not (($_.PSObject.Properties.Name -contains 'optional') -and [bool]$_.optional)) })
+        $planned = @($manifest.assets | Where-Object { Test-AssetWanted -Asset $_ -IncludeOptional:$IncludeOptional })
         $planned | Select-Object id, enabled, optional, profile, version, sizeMB, license, fileName, destination | Format-Table -AutoSize
         $totalMB = ($planned | Measure-Object -Property sizeMB -Sum).Sum
         Write-Host ("Descarga estimada: {0:N0} MB ({1:N1} GB) en {2} assets. Sin -IncludeOptional se omiten los opcionales." -f $totalMB, ($totalMB / 1024), $planned.Count)
@@ -159,11 +158,3 @@ try {
 finally {
     Stop-Transcript | Out-Null
 }
-
-
-
-
-
-
-
-

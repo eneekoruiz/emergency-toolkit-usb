@@ -30,7 +30,7 @@ function Get-Prop {
     return $Default
 }
 
-Get-ChildItem -Path (Join-Path $Root 'scripts') -Filter '*.ps1' | ForEach-Object {
+Get-ChildItem -Path (Join-Path $Root 'scripts') -Filter '*.ps1' -Recurse | ForEach-Object {
     $scriptFile = $_
     try { [scriptblock]::Create((Get-Content -Raw $scriptFile.FullName)) | Out-Null }
     catch { Add-Failure "PowerShell parse failed: $($scriptFile.Name): $($_.Exception.Message)" }
@@ -97,8 +97,19 @@ if ($manifest) {
 }
 
 $ventoyJson = Join-Path $Root 'USB_RESCATE_VENTOY\ventoy\ventoy.json'
-try { Get-Content -Raw -Path $ventoyJson | ConvertFrom-Json | Out-Null }
+$ventoy = $null
+try { $ventoy = Get-Content -Raw -Path $ventoyJson | ConvertFrom-Json }
 catch { Add-Failure "ventoy.json no parsea: $($_.Exception.Message)" }
+
+# Cada alias del menu tiene que apuntar a una ISO del manifiesto, y al reves: al subir una version es facil cambiar solo uno.
+if ($ventoy -and $manifest) {
+    $isos = @($manifest.assets | Where-Object { (Get-Prop $_ 'enabled' $true) -ne $false -and $_.profile -eq 'USB_RESCATE_VENTOY' -and $_.fileName -like '*.iso' } |
+        ForEach-Object { '/' + (([string]$_.destination -replace '^USB_RESCATE_VENTOY/', '') + '/' + $_.fileName) })
+    $isos += '/ISO/04_hardware/grub-memtest.iso'
+    $aliases = @($ventoy.menu_alias | ForEach-Object { $_.image })
+    foreach ($iso in $isos | Where-Object { $_ -notin $aliases }) { Add-Failure "ventoy.json no tiene alias para $iso" }
+    foreach ($alias in $aliases | Where-Object { $_ -notin $isos }) { Add-Failure "ventoy.json apunta a una ISO que no esta en el manifiesto: $alias" }
+}
 
 $requiredDocs = @(
     'README_OPERATIVO.md',

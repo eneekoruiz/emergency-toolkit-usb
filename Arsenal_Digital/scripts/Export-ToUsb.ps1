@@ -83,6 +83,8 @@ $files = @(
     @{ Source = Join-Path $Root 'OPERATIONAL_ACCEPTANCE_CHECKLIST.md'; Target = Join-Path $rescueRoot 'docs\OPERATIONAL_ACCEPTANCE_CHECKLIST.md' },
     @{ Source = Join-Path $Root 'INVENTARIO_HARDWARE.md'; Target = Join-Path $rescueRoot 'docs\INVENTARIO_HARDWARE.md' },
     @{ Source = Join-Path $Root 'TESTED_BOOT_MATRIX.md'; Target = Join-Path $rescueRoot 'docs\TESTED_BOOT_MATRIX.md' },
+    # En la raiz y en .txt: se abre con doble clic en cualquier Windows.
+    @{ Source = Join-Path $RepoRoot 'EMERGENCIA_1_PAGINA.md'; Target = Join-Path $rescueRoot 'EMPIEZA_AQUI.txt' },
     @{ Source = Join-Path $RepoRoot 'EMERGENCIA_1_PAGINA.md'; Target = Join-Path $rescueRoot 'docs\EMERGENCIA_1_PAGINA.md' },
     @{ Source = Join-Path $RepoRoot 'README.md'; Target = Join-Path $rescueRoot 'docs\README.md' }
 )
@@ -116,4 +118,6 @@ foreach ($dir in $emptyDirs) {
 }
 
 Write-Host 'Export complete (solo rescate). Tails: graba la .img en crudo en su USB dedicado; no se ha escrito nada en el USB de privacidad.'
-Write-Host 'Re-run Verify-Arsenal.ps1 and Validate-Arsenal.ps1 against the source before relying on payloads.'
+Write-Host "Comprueba la copia: .\Verify-Arsenal.ps1 -Root $rescueRoot"
+# Robocopy devuelve 1 cuando ha copiado bien: que no parezca un error a quien llame a este script.
+$global:LASTEXITCODE = 0

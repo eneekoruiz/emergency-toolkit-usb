@@ -17,7 +17,7 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
 $usersDir = 'C:\Users'
-$excludeDirs = @('Public', 'Default', 'Default User', 'All Users', 'Administrador')
+$excludeDirs = @('Public', 'Default', 'Default User', 'All Users')
 $foldersToCopy = @('Desktop', 'Documents', 'Downloads', 'Favorites', 'Pictures', 'Videos', 'Music')
 
 if (-not (Test-Path $Destination)) { New-Item -ItemType Directory -Force -Path $Destination | Out-Null }
