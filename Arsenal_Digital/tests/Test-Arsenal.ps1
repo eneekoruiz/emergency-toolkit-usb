@@ -75,3 +75,4 @@ foreach ($script in Get-ChildItem (Join-Path $Root 'scripts') -Filter '*.ps1' | 
 
 if ($script:failed) { Write-Host "$script:failed pruebas fallan." -ForegroundColor Red; exit 1 }
 Write-Host 'Todas las pruebas pasan.'
+exit 0 # si no, sale con el codigo del ultimo caso, que tiene que fallar
