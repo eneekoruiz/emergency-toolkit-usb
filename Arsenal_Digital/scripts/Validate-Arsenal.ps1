@@ -132,7 +132,7 @@ if (-not (Test-Path $emergencySheet)) { Add-Failure 'Missing required doc: EMERG
 
 if ($warnings.Count -gt 0) { $warnings | ForEach-Object { Write-Warning $_ } }
 if ($failures.Count -gt 0) {
-    $failures | ForEach-Object { Write-Error $_ }
+    $failures | ForEach-Object { Write-Error $_ -ErrorAction Continue }
     exit 2
 }
 Write-Host 'Operational validation OK.'

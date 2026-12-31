@@ -43,7 +43,7 @@ tools/
   windows/            Rufus, KeePassXC, TestDisk/PhotoRec, Sysinternals, MSERT
     portables/        opcionales (7-Zip, Notepad++)
   ventoy/             instalador Ventoy descargado
-  arsenal_scripts/    copia de scripts/ para uso offline
+  arsenal_scripts/    los de scripts/ que sirven sin conexión
 drivers/
   red/                packs manuales de red (ver docs/WINDOWS_ISO_Y_DRIVERS.md)
   almacenamiento/     packs manuales RST/VMD/NVMe

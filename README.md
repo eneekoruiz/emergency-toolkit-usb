@@ -42,7 +42,7 @@ Descarga (~12 GB), verifica, valida, copia y vuelve a comprobar los hashes ya en
 1. Instala Ventoy en el USB de rescate siguiendo `Arsenal_Digital/USB_RESCATE_VENTOY/docs/VENTOY_INSTALACION.md` (Ventoy2Disk, GPT para UEFI moderno, Secure Boot/enrolado de clave, actualización sin borrar ISO): esto borra el pendrive.
 2. Copia el contenido (incluye PLAYBOOKS y guías offline en `docs\`): `.\scripts\Export-ToUsb.ps1 -RescueDrive E: -WhatIf` para ensayar y luego sin `-WhatIf`. Comprueba dos veces la letra: el script muestra modelo/serie del destino y pide confirmación.
 3. Tails NO se copia como archivo: graba `tails-amd64-*.img` en crudo sobre su USB dedicado (Rufus en modo DD o balenaEtcher) y crea la persistencia cifrada en el primer arranque.
-4. Verifica la copia, no solo el origen: `.\scripts\Verify-Arsenal.ps1 -Root E:\` y `.\scripts\Validate-Arsenal.ps1`. En la raíz del pendrive queda `EMPIEZA_AQUI.txt`, la chuleta de emergencia.
+4. Verifica la copia, no solo el origen: `.\scripts\Verify-Arsenal.ps1 -Root E:\` y `.\scripts\Validate-Arsenal.ps1`. Desde Linux (SystemRescue, por ejemplo), sin instalar nada: `sh tools/arsenal_scripts/verify-arsenal.sh`. En la raíz del pendrive queda `EMPIEZA_AQUI.txt`, la chuleta de emergencia.
 5. Prueba de arranque real (VM y un equipo físico, UEFI/Secure Boot) y rellena `Arsenal_Digital/TESTED_BOOT_MATRIX.md`. Sin esto, el kit no está «listo para campo».
 
 ## Usarlo en una emergencia
