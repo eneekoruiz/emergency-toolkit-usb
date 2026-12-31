@@ -3,7 +3,7 @@
     Extrae hardware, software y claves de licencia sin dejar rastro.
 .DESCRIPTION
     Extrae la BIOS Product Key, el nmero de serie del fabricante (Service Tag), 
-    la IP, la versin exacta del SO y el software instalado, guardndolo en JSON/TXT.
+    la IP, la version exacta del SO y el software instalado, guardndolo en JSON/TXT.
 #>
 param(
     [Parameter(Mandatory=$true)]
@@ -26,7 +26,7 @@ $content += " Hostname: $env:COMPUTERNAME"
 $content += " Fecha: $(Get-Date)"
 $content += "========================================="
 
-# 1. Informacin de BIOS y Fabricante
+# 1. Informacion de BIOS y Fabricante
 Write-Host "-> Consultando BIOS y Hardware"
 $bios = Get-WmiObject Win32_BIOS
 $sys = Get-WmiObject Win32_ComputerSystem
@@ -46,7 +46,7 @@ try {
     $content += "Clave Original de BIOS (OA3): Error al consultar WMI."
 }
 
-# 3. Informacin del Sistema Operativo
+# 3. Informacion del Sistema Operativo
 $os = Get-WmiObject Win32_OperatingSystem
 $content += "`n[ SISTEMA OPERATIVO ]"
 $content += "OS       : $($os.Caption)"

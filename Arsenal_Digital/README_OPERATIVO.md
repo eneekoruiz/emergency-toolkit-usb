@@ -29,6 +29,7 @@
 
 ## Scripts principales
 
+- `scripts/Prepare-Usb.ps1`: todo seguido, de la descarga a la comprobacion del pendrive. Empieza por aqui.
 - `scripts/Build-Arsenal.ps1`: descarga y verifica segun manifiesto.
 - `scripts/Verify-Arsenal.ps1`: revalida todos los `.sha256`.
 - `scripts/Export-ToUsb.ps1`: copia estructura a unidades USB montadas.

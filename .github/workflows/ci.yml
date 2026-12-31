@@ -45,3 +45,8 @@ jobs:
       shell: pwsh
       run: |
         ./Arsenal_Digital/scripts/Validate-Arsenal.ps1
+
+    - name: Run offline tests
+      shell: pwsh
+      run: |
+        ./Arsenal_Digital/tests/Test-Arsenal.ps1

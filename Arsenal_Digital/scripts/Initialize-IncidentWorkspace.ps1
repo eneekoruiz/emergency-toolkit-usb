@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Inicializa una estructura de carpetas profesional para una nueva intervencin.
+    Inicializa una estructura de carpetas profesional para una nueva intervencion.
 .DESCRIPTION
     Evita que mezcles archivos, evidencias y volcados de clientes distintos en el USB.
 #>
@@ -47,6 +47,6 @@ Fecha de inicio: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')
 
 Set-Content -Path (Join-Path $casePath "NOTAS.md") -Value $readmeContent
 
-Write-Host "Espacio de trabajo creado con xito en:" -ForegroundColor Green
+Write-Host "Espacio de trabajo creado con exito en:" -ForegroundColor Green
 Write-Host $casePath -ForegroundColor Yellow
 Invoke-Item $casePath
